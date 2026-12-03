@@ -1,0 +1,9 @@
+name = "dice-switch"
+version = "0.1.0"
+defaultTargets = ["DiceSwitch", "DiceReduction"]
+
+[[lean_lib]]
+name = "DiceSwitch"
+
+[[lean_lib]]
+name = "DiceReduction"
