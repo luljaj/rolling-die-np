@@ -1,0 +1,234 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amsmath,amssymb,amsthm,graphicx,booktabs,xcolor}
+\usepackage[letterpaper,margin=0.88in,top=0.78in,bottom=0.78in,includeheadfoot,headheight=14pt,headsep=15pt,footskip=24pt]{geometry}
+\usepackage[colorlinks=true,linkcolor=teal,citecolor=teal,urlcolor=teal]{hyperref}
+\hypersetup{pdfauthor={Luka Uljaj},pdftitle={Spanning a fully labeled rectangle with a rolling die},pdfsubject={A polynomial reduction for TOPP problem 68}}
+\definecolor{ink}{HTML}{172D36}
+\definecolor{accent}{HTML}{006A65}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newcommand{\subhead}[1]{\par\smallskip\noindent\textbf{#1.}\enspace}
+\newcommand{\pic}[3]{\begin{center}\includegraphics[width=#2\linewidth]{figures/#1.pdf}\par\smallskip\begin{minipage}{.96\linewidth}\small #3\end{minipage}\end{center}}
+\newcommand{\prg}[1]{\texttt{\detokenize{#1}}}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{4.2pt plus 0.4pt minus 0.7pt}
+\raggedbottom
+\pagestyle{myheadings}
+\markright{\small\sffamily Spanning a fully labeled rectangle with a rolling die}
+\begin{document}
+\thispagestyle{plain}
+{\sffamily\small\color{accent} COMPUTATIONAL GEOMETRY \quad / \quad TOPP 68 \hfill 3 DECEMBER 2026\par}
+\vspace{5pt}
+{\huge\bfseries\color{ink} Spanning a fully labeled rectangle\\[3pt] with a rolling die\par}
+\vspace{3pt}
+
+{\small \detokenize{Luka Uljaj}\quad \detokenize{}\quad \texttt{\detokenize{}}\hfill Manuscript: \href{https://creativecommons.org/licenses/by/4.0/}{CC BY 4.0}\par}
+
+\textbf{Abstract.}
+We prove that deciding whether a die can roll through every square of a numbered rectangle exactly once, displaying the indicated top face at each visit, is NP-complete. The reduction encodes a directed Hamiltonian cycle as the single boundary curve of a plane graph. A four-layer block of numbered squares implements the graph's binary choices. Two constant digit templates force the remaining connections and both endpoints. Exhaustive finite certificates for those templates are specified below. The resulting board has cubic area in the size of the source graph. A Lean formalization verifies NP-completeness for a free start and for a corner start with either a free or a prescribed orientation.
+
+\section*{1 \quad The decision problem}
+Fix a rigid unit cube with distinct face labels $1,\ldots,6$ and opposite labels summing to seven. The input explicitly lists an $h\times w$ array of these digits. A visit includes the starting square. Each move rolls over a shared edge into an orthogonally adjacent square of the rectangle. At each visit the top face must equal the digit there. A \emph{spanning route} visits every square exactly once. The decision problem asks whether such an open path exists. Its endpoints and starting pose can be chosen unless specified.
+
+\begin{theorem}\label{thm}
+For either fixed standard die, existence of a spanning route on a fully labeled rectangle is NP-complete. The result also holds when the start is the upper-left square and its full orientation is prescribed in advance.
+\end{theorem}
+
+Lean verifies all three starting conventions (Section 10).
+
+A certificate gives the initial square, one of 24 poses, and $hw-1$ directions. Simulate each roll, checking bounds, the label and a visited bit, starting with the initial square. This takes $O(hw)$ time. The remainder of the proof gives a polynomial many-one reduction. Its essential invariant is the number of connected components: an extra circuit anywhere in the wiring consumes cells that a single path must visit.
+
+\subhead{Relation to the question}TOPP asks about the completely filled rectangle~\cite{topp}. Buchin et al.\ prove spanning hardness with free cells and hardness of finding a prescribed-length cycle on a fully labeled board~\cite[Thms.~3, 8]{buchin}. The latter permits unused squares. De Biasi proves cycle hardness with blocked cells and leaves the full rectangle open~\cite[pp.~1--2, 15]{debiasi}. The CCCG open-problem report records a polynomial-time conjecture for the rectangle~\cite{cccg}. A Louisville workshop later conjectured NP-hardness for the all-labeled path problem~\cite{louisville}. Theorem~\ref{thm} answers the decision question. Ruling out a polynomial-time algorithm would require $\mathrm P\ne\mathrm{NP}$.
+
+Tree constraints have appeared in earlier reductions for plane Hamiltonicity, including work of Demaine and Rudoy~\cite{rudoy}. Here the local choices have to be implemented with six top-face labels, including on all the squares between successive choices.
+
+\newpage
+\section*{2 \quad Encoding one predecessor per vertex}
+Start with Plesn\'ik's hard planar directed Hamiltonian-cycle instances. His construction supplies a plane embedding and uses degree pairs $(1,2)$ and $(2,1)$, in indegree/outdegree order~\cite[pp.~199--201]{plesnik}. We use the clockwise cyclic order of the incident arcs at each vertex.
+
+Here is a normalization that also describes the executable construction. For more than one vertex, discard loops and keep one copy of each ordered pair of endpoints. This preserves the possible cyclic orders of vertices on a tour. Reject a vertex left without an incoming or outgoing arc. Within each vertex disk replace $v$ by $v^{-}\to v^{+}$, attaching old incoming arcs to $v^{-}$ and old outgoing arcs to $v^{+}$. Each group is consecutive in a cyclic order of size at most three. The split fits in that disk and separates opposite directed arcs into distinct pairs of endpoints. A Hamiltonian cycle must traverse every split arc because it is the only exit of $v^{-}$ and the only entrance to $v^{+}$. Expansion and contraction of these arcs preserve tours.
+
+At any one vertex, delete its split arc $t\to s$, where $t=v^{-}$ and $s=v^{+}$. The resulting plane digraph $D$ has no arc into $s$ or out of $t$. Every other required in- or outdegree is one or two. A spanning directed $s$--$t$ path in $D$ closes with the deleted arc. Write $n=|V(D)|$.
+
+For each $v\ne t$ choose \emph{exactly one} outgoing arc $v\to u$. Form an undirected multigraph $K$ having the $n$ main vertices and a copy $u'$ of every $u\ne s$. For that choice put in both $vu$ and $vu'$. Thus $K$ has $2n-1$ vertices and $2n-2$ edges, including all copies regardless of their selected degree.
+
+\begin{lemma}\label{tree}
+$K$ is a spanning tree if and only if the chosen arcs form a directed Hamiltonian $s$--$t$ path.
+\end{lemma}
+\begin{proof}
+A path gives its underlying tree on the main vertices, with one new leaf for each arrival. Conversely, in a spanning tree all $n-1$ copies have positive degree. Their degrees sum to $n-1$, one contribution per choice, so every copy has degree one. The number of selected incoming arcs at $u$ is exactly $\deg(u')$. Delete these leaves. The main graph stays connected and acyclic. Its directed edges give one successor except at $t$ and one predecessor except at $s$. Following successors from $s$ must therefore end at $t$ and exhaust the connected tree.
+\end{proof}
+
+\pic{graph-outlines}{.93}{\textbf{Figure 1.} The lemma also applies if we cut a forced return arc directly. Here $t\to s$ was cut and the unsplit graph is shown for legibility. Good edges are $sa,sa',at,at'$. The shortcut replaces $sa,sa'$ by $st,st'$, leaving $a'$ isolated and the cycle $s,t,a,t',s$. The executable example expands the same input by the normalization above.}
+
+\newpage
+\section*{3 \quad Realizing all choices in one plane diagram}
+Replace each vertex by a disk. Along every available corridor $v\to u$, extend two parallel strips, or \emph{fingers}, back from $u$ and $u'$ to the choice at $v$. With two incoming corridors, join the inner fingers to $u'$ in their common empty wedge. Join the outer fingers to $u$ on the other side, together with the outgoing root contact if present. With one incoming corridor its fingers lead to separate disks. At $s$ only the main disk is needed. All pieces fit within disjoint vertex neighborhoods and arc corridors.
+
+At a tail with two options, place five contact intervals around a disk: the root from the main disk, a pair of fingers from one target, then the other target pair. Join the root to either pair by a thickened tree and cap each unused finger separately. Either order within a pair works. At a one-target tail permanently join all three contacts. Inactive stubs retract onto their target disks. Shrinking a stub or the short common branch of two selected bands preserves the boundary circles. The resulting surface is a regular neighborhood of $K$ up to these disk expansions.
+
+\pic{plane-contacts}{.96}{\textbf{Figure 2.} Incoming fingers and the two allowable boundary matchings. The five highlighted intervals are the black contacts. The right-hand interval between pins 4 and 5 is the root. Terminals are numbered clockwise from the upper left.}
+
+In physical terminal numbers the two matchings are
+\[
+\begin{split}
+M_L &= (0,5)(1,2)(3,4)(6,7)(8,9),\\
+M_R &= (4,9)(0,1)(2,3)(5,6)(7,8).
+\end{split}
+\]
+To recover a connected black region, start in the gap after an even pin $p$, go to $p+1$, then along its strand. The next gap is after $M(p+1)$ (indices modulo ten). On the even gaps this partitions them into $\{0,2,4\},\{6\},\{8\}$ or $\{4,6,8\},\{0\},\{2\}$. Thus either matching joins exactly the required triple.
+
+Number the contacts at each tail clockwise from the root, giving contact $i$ logical pins $2i,2i+1$. The ends of an untwisted band face opposite ways. At a main or copy disk, successive bands $a,b$ present their pins clockwise as $o_a,e_a,o_b,e_b$, where $o$ and $e$ denote odd and even. The exposed rim therefore joins $e_a$ to $o_b$, including across the end of the cyclic list. A one-target tail has fixed pairs $(1,2),(3,4),(5,0)$. This gives the entire diagram from incidence orders in linear size.
+
+\begin{lemma}\label{outline}
+For an assignment with $c$ connected components of $K$, the diagram traces exactly $2c-1$ circles.
+\end{lemma}
+\begin{proof}
+The neighborhood of each connected component is a sphere with $b$ disks removed. Its Euler characteristic $2-b$ equals $V_i-E_i$ by retraction, including for an isolated disk. Summing gives $b_{\rm total}=2c+E-V=2c-1$. Thus one circle forces connectivity, and the edge count then forces a tree.
+\end{proof}
+
+\newpage
+\section*{4 \quad Drawing a plane wiring in a strip}
+Suppress every permanent join by following its paired strands. This yields ten-terminal switch disks, exterior edges joining terminal pairs, and possibly circles avoiding all switches. With no switches, count the fixed circles directly. With a fixed circle and a switch, or with a disconnected underlying switch diagram, every smoothing has at least two circles: each nonempty piece closes within itself. For these decided cases, replace the diagram by one circle for yes or two for no. This replacement preserves the yes/no answer.
+
+A strip is read downwards. A \emph{birth} inserts two neighboring outputs joined by a cup. A \emph{death} caps and removes two neighboring outputs. A switch takes five consecutive inputs to five outputs. Unaffected strands continue in their left-to-right order. Starting with the diagram left by this preprocessing, we construct a word preserving its entire circuit partition for \emph{each} setting of its switches.
+
+\subhead{Making an isolated switch}Insert five nested cups and put the physical switch on the right-hand five legs. The ten outputs carry physical numbers $4,3,2,1,0,9,8,7,6,5$, in order (Figure~3). For logical pin numbering choose pin 0 just before the root gap and increase around the logical disk. The identification $p\mapsto5-p\bmod 10$ sends the physical root to the logical gap after 0 and gives increasing output order. The two logical black triples are $\{0,2,4\}$ and $\{0,6,8\}$. A rotation chooses the first named pin. In code the search may choose $p\mapsto-p$ to match the \emph{pairs}: adding five to every endpoint fixes each $M_L,M_R$, so the two transformed pairings are identical to those from $5-p$. The cyclic shift of the exposed ends is computed using the map actually chosen.
+
+To move the first exposed end to the far right, create an enclosing cup \emph{before} building the isolated switch between its legs. Cap its left leg with the switch's first exposed end. Following that end now leads to the right leg. The operation adds no circuit. To shift $r$ positions, nest $r\le9$ enclosing cups and cap from the innermost outwards. This produces a switch with ten outputs starting at any requested logical pin.
+
+\subhead{Attaching disks}Begin with one isolated switch. Maintain a tree of disks connected by exterior bands. Its closed neighborhood is a disk whose unused pins are the current outputs in cyclic order, cut at some point to make a linear list. If an unused disk is attached at pin $j$ to output $i$, insert its ten outputs just to the right of $i$, starting at $j$, and cap the adjacent attachment pins. The boundary of the enlarged disk replaces $i$ by $j+1,\ldots,j+9$: one side of the band leads onto the new disk just past $j$, and the other leads back just before $j$. This is gluing along the specified edge for either smoothing inside either disk. Connectedness permits these attachments until every switch belongs to the tree.
+
+The remaining exterior edges are disjoint arcs in the complementary disk on the sphere. Their matching is noncrossing in the output order, including edges returning to the same switch. A matched pair of minimum linear span is consecutive: every point strictly inside its interval would be paired inside. Cap it, delete it, and repeat. These are precisely the remaining exterior joins. Every step either lengthens a strand or installs a specified pairing, so a closed component appears exactly when its counterpart in the plane diagram closes.
+
+\newpage
+\section*{5 \quad Using every lane of a rectangle}
+\pic{strip-wirings}{.98}{\textbf{Figure 3.} The isolated switch, one cup slide, and the final closure at width eight. At center, follow the incoming left strand to the far leg of the old cup. At right the two upper ends are connected through every banked cup.}
+
+Let $m$ be the number of switches. A tree of $k$ switch disks has $10k-2(k-1)=8k+2$ unused ends. Constructing the next isolated switch can add ten ends and at most eighteen temporary legs. Thus the maximum active count $A_{\max}$ and the number of instructions are $O(m+1)$. Set $W=\max(6,A_{\max})$, which is even. The top begins with adjacent paired lanes $(0,1),(2,3),\dots$. We call such a collection an adjacent pairing. The active outputs occupy the left part of each cut. To their right keep unused adjacent cups in a bank.
+
+A \emph{rigid operation} $e_i$ pairs the two upper ports $i,i+1$, pairs the corresponding lower ports, and connects every other port straight through. To slide a banked cup left over an active strand, apply $e_i$ to that strand and the cup's near leg. The upper cap takes the active strand around the old cup and out its far leg. The lower cup is the displaced cup. Exactly the same tracing slides a cup right. In particular the slide connects two distinct pieces of strand and creates no circle. The following replacements preserve both the active connectivity and every previously closed component.
+\begin{itemize}
+\item For a birth, take the first cup in the bank and slide it left to the requested index. Its two legs become active. The peak-width choice ensures a cup is available.
+\item For a death, apply $e_i$ at the requested active pair. Its upper cap makes exactly the prescribed join, even when that join closes a circuit. Slide the new lower cup right to the bank.
+\item Apply a switch directly to its five active lanes. All other lanes propagate.
+\end{itemize}
+
+Replace the \emph{last} death by a bottom closure. Exactly two lanes, 0 and 1, are then active. Match $(0,W-1)$ and $(1,2),(3,4),\ldots,(W-3,W-2)$. Against the bank pairs $(2,3),(4,5),\ldots$ this is one strand from 0 to 1 visiting every bank pair. To construct this bottom matching from an adjacent bottom pairing, work upwards with $e_1,e_3,\ldots,e_{W-3}$. Each joins the far end of the growing outer arc to a fresh adjacent pair, while leaving the corresponding neighboring pair on top. An induction gives the stated matching with zero extra circles. These operations act at disjoint indices, so their vertical order can be reversed.
+
+This construction uses $O(W)$ rigid operations per instruction and $O(W)$ for the closure, hence $O((m+1)^2)$ operations. The sweep and the bank do not require a Hamiltonian witness. All switch choices remain available in the single word printed for the source instance.
+
+\newpage
+\section*{6 \quad A binary switch made of top-face labels}
+Write $(t,e,s)$ for the faces at the top, east and south. The reference is $A=(1,2,3)$. East and south rolls are
+\[
+ H(t,e,s)=(7-e,t,s),\qquad V(t,e,s)=(7-s,e,t).
+\]
+West and north are their inverses. Composition acts right to left. For a used edge, its direction and two top labels determine the entire pose at its source: they specify the face on top and the face opposite the movement direction. For a fixed handedness these positions determine the cube rotation uniquely. The reverse edge identifies the rolled pose at the other end.
+
+Number rows southwards and columns eastwards from zero. The background at $(y,x)$ prints the top of $B(y,x)=V^yH^xA$. Odd background rows are constant because east rolls keep the north and south faces fixed. A cell of degree two with equal labels at itself and its horizontal neighbors must use both vertical edges. A missing horizontal neighbor at a side border gives the same conclusion. Section 7 forces both path endpoints into the top frame, so degree two applies throughout every operation.
+
+\subhead{One core}At columns $a,\ldots,a+4$ begin a band at a height divisible by four. For a core with reference $C$ assign poses $H^j C$ and $H^jVC$ to its upper and lower cell in column $j=0,\ldots,4$. Print the top labels. Immediately above and below, extend these poses vertically by one roll. Each of these \emph{collar} rows has a constant label on the five columns. Once exterior cells are forced vertical, both edges of each collar cell are vertical. Its edge to the core fixes the full pose of that core cell. All horizontal core edges agree with the poses. A south move from any upper cell shows the same face, the top of $VC$. Among the five lower labels this face occurs only at $j=0,4$, and there $VH^jC=H^jVC$. Thus the remaining compatible edges form the ten-edge perimeter of the $2\times5$ core. Every cell needs one more edge, giving one of its two alternating perfect matchings.
+
+\pic{numbered-selector}{.76}{\textbf{Figure 4.} The same twenty printed digits for $C=A$. Lines follow used edges. The unique vertical rung of either core matching is at the left (L) or the right (R).}
+
+\subhead{Four cores}At local rows $5k,5k+1$ take $C=V^kH^aA$ for $k=0,1,2,3$. Four south rolls carry each lower pose to the identical pose at the next upper row. The first and third intervening rows are constant collars, forcing the middle row vertical. At $j=0,4$ we have $H^j=I$ and $V^{5k}=V^k$, so the upper pose is $V^{5k}H^{a+j}A$. South rolls give the background down both extreme columns. Every odd exterior cell must therefore go vertically, including beside the switch, saturating neighboring even exterior cells. Background collars flank rows 0 and 16, where all port poses agree with $B$.
+
+If two successive rungs lie on the same side, a column pair on the bottom of the upper core is paired again on top of the next core. The vertical extensions close a detached circuit. If the rungs differ, the pairings on the five intermediate lanes concatenate in order $0,1,2,3,4$ or its reverse, joining the rungs through every lane. Exactly LRLR and RLRL avoid an internal circuit. Their external pairings are $M_L,M_R$ respectively. Both cover every cell and roll in either direction.
+
+\newpage
+\section*{7 \quad Rigid operations and forced endpoints}
+Initialize every cell to its background digit. Put the ten-row frame of Figure~5 in the upper-left six columns. Start the first operation at row 12. A rigid operation occupies local rows $0,\ldots,12$ and advances the next start by 16. A switch occupies rows $0,\ldots,16$ and advances by 20. Write only the top of each assigned pose. The intervening rows are background. End on the row where the next operation would start, retaining its background. In particular the last row index is divisible by four.
+
+\pic{finite-templates}{.98}{\textbf{Figure 5.} The printed templates at their reference phase. Small digits are input labels. The paths and endpoint dots show the result of the finite check in Section 8. Guards, when present, carry background digits.}
+
+\subhead{Endpoints and exterior of the frame}Row 0 begins $111$. The cells at columns 0 and 1 each have just one possible physical neighbor, below. Each is therefore an endpoint of any spanning path. This forces degree two at every other cell. Frame column 5 has its background profile. In columns $x\ge6$ odd cells of the frame must go vertically, saturating all interior even cells there. The globally constant row 9 forces the lower ports. On the top exterior row, each cell already has a downward edge. The rightmost needs its left neighbor, the next unpaired cell needs its left neighbor, and so on through the even run of length $W-6$. This excludes any edge across the seam. These consecutive top pairs roll in the background poses $H^xA$.
+
+\subhead{Rigid operations}At the reference origin print the three-column template of Figure~5. Include its first background neighbor on either side, if present, as a guard. Every more distant exterior odd cell sees only background horizontally, so both its vertical edges are forced. Every exterior even cell is saturated by adjacent odd cells, including at the top and bottom of the template because rows $-1,13$ are globally uniform. Thus the tile with its available guards has no side contacts, and every column has one external vertical edge at each end. The finite lemma on the next page gives $e_0$ in these coordinates.
+
+To place it at lane $i$, rename faces by the positional correspondence taking $A$ to $H^iA$ and translate. For the final pair $(W-2,W-1)$, put local column 0 at $o=W-1$ and let local columns increase westwards. Reflect the spatial positions east--west and rename the faces so the reflected reference goes to $H^oA$. The reflection conjugates east to west and fixes south. Its image of the background at $(r,j)$ after renaming is $V^rH^{-j}H^oA=B(r,o-j)$. This verifies the full port phases even at the right wall.
+
+\subhead{Bottom}The penultimate row is globally uniform. Each bottom cell therefore uses its upper edge and needs one horizontal neighbor. Induction from the side forces the adjacent bottom pairs. At this height $B(y,x)=H^xA$, so these pairs roll with the required full poses.
+
+\newpage
+\section*{8 \quad Finite certificate for the two templates}
+\begin{lemma}\label{finite}
+With the ports established in Section 7, each guarded rigid tile has a unique local cover. It pairs columns 0 and 1 on each end and passes all other columns through. The frame has a unique cover joining endpoint $j$ to lower port $j$ for $j=0,1$ and pairing lower ports $2,3$ and $4,5$. All real ports have their background poses, and the first endpoint has pose $A$.
+\end{lemma}
+
+A local cover includes the two directions used at each cell, counting a port as one direction. At each of the two endpoints add a \emph{formal} north direction. Remove it after computing the cover. The digit strings, in row order, are
+\begin{quote}\small\ttfamily
+Rigid:\ \ 156 644 551 115 244 422 113 331 622 136 551 633 156\\
+Frame:\ \ 111515 424444 642262 311333 133115\\
+\phantom{Frame:\ \ }462244 626662 333533 156215 444444
+\end{quote}
+The following finite elimination proves the lemma. It can be performed independently from the strings, or by running \prg{wiring_propagation.py}. Append the specified guard columns to the rigid digits using the tops of $B(r,-1)$ and $B(r,3)$. For every cell $p$ form a domain of pairs $(S,F)$.
+\begin{enumerate}
+\item Enumerate the rotations of $A$ by closure under the four rolls. Keep every pose $S$ with top equal to the printed digit. Choose a two-element set $F$ from the directions to internal neighbors and the prescribed exterior directions, including \emph{all} prescribed directions. No exterior pose is imposed.
+\item In one synchronous round, retain an option only if each internal neighbor $q$ in direction $d$ has a supporting option $(T,G)$ in the previous domains. Support means either both omit the edge, or $d\in F$, $-d\in G$ and $T=\operatorname{roll}_d(S)$. Repeat to a fixed point. Restricting any global route supplies support at every step, so deletion preserves all such routes.
+\end{enumerate}
+\begin{center}\small
+\begin{tabular}{lrrrrr}\toprule
+Tile and guards $(\text{left},\text{right})$ & Cells & Initial options & Round 1 & Round 2 & Round 3\\\midrule
+Rigid $(0,0)$ &39&584&50&39&39\\
+Rigid $(0,1)$ &52&872&73&53&52\\
+Rigid $(1,0)$ &52&872&79&57&52\\
+Rigid $(1,1)$ &65&1160&102&71&65\\
+Frame &60&1084&95&64&60\\\bottomrule
+\end{tabular}
+\end{center}
+All final domains have size one and are stable. Thus the surviving choices agree on each shared edge and realize a cover. Starting at each still-unvisited port, follow the unique edge other than the entry edge, marking each visited cell until the next port. Reject any repeated cell. Every cell is marked. In the rigid case the two horizontal terminal pairs are at rows 0 and 12. For each remaining column $j$ the terminals are $(0,j),(12,j)$. In the frame, paths from the first two cells reach $(9,0),(9,1)$ respectively. The others pair $(9,2)$ to $(9,3)$ and $(9,4)$ to $(9,5)$. Testing each real port pose against $B$ and the upper-left pose against $A$ completes the certificate.
+
+A second implementation, \prg{audit/unit_tiles.py}, assigns variables only to internal edges with compatible end labels. Degree clauses and clauses forbidding incompatible turns force all 90 such variables on the doubly guarded piece and all 80 on the frame. Its subsequent roll trace checks coverage and poses again.
+
+\newpage
+\section*{9 \quad Reading a tour from any spanning route}
+\begin{proof}[Proof of Theorem~\ref{thm}]
+Given a source tour, expand and cut it to obtain the directed path in $D$. Choose its successor at every nonterminal vertex. Lemmas~\ref{tree} and~\ref{outline} give one boundary circle. In the strip, select for each switch the alternating four-core mode giving that smoothing. The disk attachments, adjacent caps, cup slides and final bank closure preserve that one circle. Replace the first upper cap by the frame's two endpoint strands. Cutting an arc of one circle produces a path. Every rigid piece, switch, bank and exterior lane contributes all of its cells to the specified strands. On each used edge the assigned pose rolls to the next one, including across every seam. Thus the path from the upper-left endpoint with pose $A$ spells the board.
+
+Conversely, take \emph{any} legal spanning route. Its two ends are the degree-one cells of the frame. Reverse it if necessary, and mark its undirected edges and actual die poses. At any band a route may enter many times, from above or below, in any temporal order. The restrictions proved above apply to its \emph{entire edge set}. Saturated exterior cells prevent side crossings, and forced collar and port edges expose exactly the finite domains and core matchings of Sections 6--8. An equal pair of successive core choices would enclose cells in a separate cycle. A single path with both ends in the frame cannot use them. Hence the observed rung in the first core of each switch identifies one of the two alternating modes and one outgoing choice.
+
+Join the two endpoint strands in the \emph{abstract} diagram to restore the first upper cap. This single join connects the two ends of a connected path into one circle. It calls for no physical roll between the equal endpoint labels. Contract the certified local strands to their port pairings. Every cell is on one of those strands and contraction leaves the component count unchanged. Undo the bottom closure and the slides using the strand correspondences of Section 5, then undo the tree splices of Section 4. The boundary of the chosen $K$ has one component. Lemma~\ref{outline} gives $c=1$. The $2n-2$ edges on $2n-1$ vertices form a tree, so the copy degrees force one predecessor each by Lemma~\ref{tree}. Following the chosen successors from $s$ visits all of $D$ and ends at $t$. Restore $t\to s$ and contract all split arcs to obtain a directed Hamiltonian cycle of the given graph. In a constant yes case the fixed choices already give the same recovery. A constant no diagram has a detached circle after the frame cut.
+
+The split graph and switch diagram have linear size. Section 5 bounds the width by $O(n)$ and the number of constant-height operations by $O(n^2)$. The digit array therefore has $O(n^3)$ cells and can be printed in polynomial time. Finally, on either fixed die and for any prescribed initial pose, map each reference face name to the name occupying the same position in that pose. Apply this bijection to every board digit. Rolling commutes with this global renaming. The two implications thus hold for the prescribed and freely chosen starting conditions. NP membership was shown in Section 1.
+\end{proof}
+
+The decision result also classifies the difficulty of finding a route. A polynomial search algorithm would decide existence. Conversely, whether a certificate has a specified prefix is an NP question, reducible to this decision language. Fixing its bits successively recovers a route with polynomially many oracle calls.
+
+\newpage
+\section*{10 \quad Reproducing the proof checks}
+Run these commands from the repository's \prg{supplement/} directory with Python 3.12, assertions enabled. They use the standard library.
+\begin{quote}\small\ttfamily
+python wiring\_propagation.py\\
+python audit/unit\_tiles.py\\
+python selector\_check.py\\
+python readback.py
+\end{quote}
+The first two commands reproduce Lemma~\ref{finite}. The third recovers the allowable rungs and counts the two matchings of the five-column core using die rotations. The fourth compiles the three-vertex example and decodes its complete $34{,}001$-move route, in either direction, into the tour $(s,a,t,s)$. The $18\times1{,}889$ board has 16 local covers and one spanning path. The decoder accepts other routes as \prg{python readback.py source.json moves.txt}. The supplement gives the file formats and an example call to \prg{source_to_labels.compile_board(arcs, rotations)}.
+
+For further checks run \prg{python audit/plane_wirings.py} for the plane-to-strip circuit counts and \prg{python label_only_check.py} for label-only enumeration on two finished rectangles. The latter reconstructs all 256 locally compatible covers on each, with respectively zero and one spanning paths. The polynomial construction and the proof for arbitrary routes are in Sections 2--9.
+
+\subhead{Formal verification}The Lean 4.19.0 development checks the decision theorem by a parallel construction. In the namespace \prg{DiceReduction.Plesnik.Layout}, \prg{board_npComplete} covers the reference die with a free start. For every standard marking, \prg{marked_npComplete} covers the free and fully prescribed starts and \prg{corner_npComplete} fixes only the square. Lean starts from bounded nondeterministic computations, constructs a three-literal formula and a plane graph, and proves the board printer polynomial-time on a deterministic one-tape machine. It uses the switch and rigid templates in Sections 6--8, with its own layout and correctness proofs. The formalization does not certify the Python implementation or the example move file.
+
+The \href{https://github.com/luljaj/rolling-die-np/tree/c907f974250fc6e1c7f2c3a5fc1e122ddfa15fd1}{archived source revision}
+includes \prg{STATEMENT.md}, a guide to the board encoding, die and machine model.
+Run \prg{lake build} and then \prg{lake env lean TryIt.lean}. Each final theorem uses
+the axioms \prg{propext}, \prg{Classical.choice} and \prg{Quot.sound}.
+
+\subhead{Acknowledgments}AI systems assisted in developing the reduction, implementing the formalization and executable checks, searching the literature, drafting the manuscript and reviewing the argument. The author takes responsibility for the submitted work.
+
+\newpage
+\begingroup\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}\setlength{\parskip}{0pt}
+\bibitem{topp} E.~D. Demaine, J.~S.~B. Mitchell and J. O'Rourke (eds.). \emph{The Open Problems Project}, \href{https://topp.openproblem.net/p68}{Problem 68, Rolling a Die over a Labeled Board}. Consulted 2 December 2026.
+\bibitem{buchin} K. Buchin, M. Buchin, E.~D. Demaine, M.~L. Demaine, D. El-Khechen, S.~P. Fekete, C. Knauer, A. Schulz and P. Taslakian. \emph{On rolling cube puzzles}. CCCG 2007, short version, pp.~141--144. \href{https://erikdemaine.org/papers/DiceRolling_CCCG2007/paper.pdf}{Full version, especially Sections 3 and 4.}
+\bibitem{debiasi} M. De Biasi. \href{https://www.nearly42.org/vdisk/cstheory/rollingcubenpc3.pdf}{\emph{Rolling a Cube can be Tricky}}. Manuscript, version 0.03, May 2012. An earlier full-board cycle nonuniqueness construction is due to D. P\'alv\"olgyi, \href{https://mathoverflow.net/a/89493}{MathOverflow, 2012}.
+\bibitem{cccg} E.~D. Demaine and J. O'Rourke. \href{https://cccg.ca/proceedings/2008/paper45.pdf}{Open problems from CCCG 2007}. CCCG 2008, \emph{Dice Rolling in a Rectangle}.
+\bibitem{louisville} J. O'Rourke (poser), J. Lake (presenter). Rolling Cube Problem. \href{https://dwest.web.illinois.edu/regs/UL2010.pdf}{University of Louisville Open Problems in Discrete Mathematics Workshop}, 2010, problem 15, p.~20.
+\bibitem{plesnik} J. Plesn\'ik. \href{https://doi.org/10.1016/0020-0190(79)90023-1}{The NP-completeness of the Hamiltonian cycle problem in planar digraphs with degree bound two}. \emph{Information Processing Letters} 8(4), 199--201, 1979.
+\bibitem{rudoy} E.~D. Demaine and M. Rudoy. \href{https://arxiv.org/abs/1706.07900}{Tree-residue vertex-breaking: a new tool for proving hardness}. arXiv:1706.07900.
+\end{thebibliography}
+\endgroup
+\end{document}

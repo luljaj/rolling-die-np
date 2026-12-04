@@ -1,5 +1,13 @@
 # Checking the rolling-die reduction in Lean
 
+## Manuscript
+
+Luka Uljaj, [*Spanning a Fully Labeled Rectangle with a Rolling Die*](paper/paper.pdf), December 2026. This preprint has not received human peer review. AI systems assisted in developing the reduction, implementing the formalization and executable checks, searching the literature, drafting the manuscript and reviewing the argument. The author takes responsibility for the submitted work.
+
+[Reproduce the computations](paper/REPRODUCE.md) or [compare the paper with the Lean development](paper/correspondence.md). The manuscript and figures are licensed under [CC BY 4.0](paper/LICENSE). The Lean code and Python supplement are licensed under [Apache-2.0](LICENSE).
+
+## Formal statement
+
 Lean proves that deciding whether a standard die can traverse a fully labeled rectangle exactly once per square is NP-complete. The result holds with a free start and also when the upper-left starting square and full initial orientation are prescribed, for either standard die handedness. The final theorems are `DiceReduction.Plesnik.Layout.board_npComplete` and `DiceReduction.Plesnik.Layout.marked_npComplete`. [FormulaBoardNPComplete.lean](DiceReduction/FormulaBoardNPComplete.lean)
 
 ## Run the checker
